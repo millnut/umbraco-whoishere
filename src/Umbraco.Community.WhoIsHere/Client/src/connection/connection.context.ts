@@ -188,14 +188,11 @@ export class WhoIsHereConnectionContext extends UmbContextBase {
 	}
 
 	#createConnection() {
-		const authContext = this.#authContext!;
 		const serverContext = this.#serverContext!;
 
-		const options: IHttpConnectionOptions = {
-			// The backoffice keeps the real token in an httpOnly cookie. This returns a placeholder that the server
-			// swaps for the cookie's token, and refreshes the session first if it has expired.
-			accessTokenFactory: () => authContext.getLatestToken(),
-		};
+		// No accessTokenFactory: the backoffice session lives in an httpOnly cookie that the browser sends with the
+		// negotiate and WebSocket requests, which is all Umbraco's own server event hub relies on too.
+		const options: IHttpConnectionOptions = {};
 		if (serverContext.getServerConnection()?.getSignalRSkipNegotiation()) {
 			options.skipNegotiation = true;
 			options.transport = HttpTransportType.WebSockets;

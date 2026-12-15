@@ -10,7 +10,7 @@ Shows, live on the document edit screen, which other backoffice users have the s
 - A chip under the label of the field someone is in, including fields inside blocks.
 - A notice when someone else saves the document you have open, with a Reload button.
 
-Requires Umbraco 18.
+Requires Umbraco 19 (.NET 11).
 
 ## Installation
 

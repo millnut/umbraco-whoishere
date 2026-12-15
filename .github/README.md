@@ -15,7 +15,7 @@ Shows, live on the document edit screen, which other backoffice users have the s
 |---|---|---|
 | ![Avatars in the workspace footer, with a list of who else is editing and which field each is in](../docs/assets/screenshots/screenshot-01-footer.png) | ![A chip under the field another editor is in](../docs/assets/screenshots/screenshot-02-field.png) | ![A notice when someone else saves the document, with a Reload button](../docs/assets/screenshots/screenshot-03-save-alert.png) |
 
-Targets **Umbraco 18** (.NET 10).
+Targets **Umbraco 19** (.NET 11).
 
 ## Install
 
@@ -99,7 +99,7 @@ The notice never blocks anything. If you save without reloading, your save wins,
 
 ## Placement: why the workspace footer
 
-v18 offers four places to put this:
+The backoffice offers four places to put this:
 
 | Option | Verdict |
 |---|---|
@@ -136,11 +136,11 @@ If you use Azure SignalR without sticky sessions, set Umbraco's `Umbraco:CMS:Sig
 - **Field-level presence:** see [Field highlighting](#field-highlighting). It shows where people are, not what they are typing. There is no co-editing or merging.
 - **Idle state (tab hidden):** not implemented. It would need a `visibilitychange` listener and an extra `idle` flag on `PresenceUser`. It would be easy to add, but it doubles the broadcast traffic for a nice-to-have.
 
-## Notes on the Umbraco 18 APIs
+## Notes on the Umbraco 19 APIs
 
-Everything below was checked against the `@umbraco-cms/backoffice` 18.2.1 typings and source:
+Everything below was checked against the `@umbraco-cms/backoffice` 19.0.0 typings and source:
 
-- **Auth is cookie-based.** The backoffice keeps its access token in an httpOnly cookie. `UMB_AUTH_CONTEXT.getLatestToken()` returns the placeholder `[redacted]`, and the server swaps it for the cookie's token. That placeholder is what goes into `accessTokenFactory`. There is no real token to send.
+- **Auth is cookie-based.** The backoffice keeps its session in an httpOnly cookie, which the browser sends with the hub's negotiate and WebSocket requests. As with Umbraco's own server event hub, there is no `accessTokenFactory`: there is no token for the client to send (v19 removed `UMB_AUTH_CONTEXT.getLatestToken()`).
 - **SignalR is not a separate npm dependency.** The backoffice ships it as `@umbraco-cms/backoffice/external/signalr`, so the package reuses that copy instead of bundling `@microsoft/signalr`.
 - **Server events** come from `UMB_MANAGEMENT_API_SERVER_EVENT_CONTEXT` (`byEventSourcesAndEventTypes`), with source `Umbraco:CMS:Document` and type `Updated`. They carry only the document key, so the save-conflict notice also reads the audit log.
 - **Confirmed names:** workspace alias `Umb.Workspace.Document`, condition `Umb.Condition.WorkspaceAlias`, `UMB_DOCUMENT_WORKSPACE_CONTEXT` (`unique`, `isNew`, `reload()`), `UMB_CURRENT_USER_CONTEXT.unique`, and the `globalContext`, `workspaceContext` and `workspaceFooterApp` extension types.
@@ -152,8 +152,8 @@ Everything below was checked against the `@umbraco-cms/backoffice` 18.2.1 typing
 - Presence is per document, not per culture or variant.
 - If two people save within moments of each other, the latest audit entry may belong to the other save, so the notice can name the wrong person or be skipped.
 - A user who loses access to a document while it is open keeps receiving that document's presence list (names and avatars only) until they leave it or reconnect.
-- Umbraco has no extension point for decorating a property, so field highlighting appends a chip to the `description` slot of the property's `umb-property-layout`. That is a plain DOM addition that Umbraco's rendering leaves alone in 18.x, but a change to that markup in a later version could break the highlighting. Presence and the footer would keep working.
-- For a block opened in a modal, the block's label comes from the modal title ("Edit Blog Articles") minus its localized "Edit"/"Add" prefix. In v18 there is no public accessor for the label alone. If the prefix doesn't match, the block's element type name is used instead.
+- Umbraco has no extension point for decorating a property, so field highlighting appends a chip to the `description` slot of the property's `umb-property-layout`. That is a plain DOM addition that Umbraco's rendering leaves alone in 19.x, but a change to that markup in a later version could break the highlighting. Presence and the footer would keep working.
+- For a block opened in a modal, the block's label comes from the modal title ("Edit Blog Articles") minus its localized "Edit"/"Add" prefix. In v19 there is no public accessor for the label alone. If the prefix doesn't match, the block's element type name is used instead.
 - Field highlighting follows keyboard focus. Fields that never take focus, such as a media picker that's only been looked at, don't report a location.
 - Only documents are covered. The hub and store are keyed by entity key, so adding media means adding another authorization check and another workspace condition.
 
@@ -163,7 +163,7 @@ Everything below was checked against the `@umbraco-cms/backoffice` 18.2.1 typing
 src/
   Umbraco.Community.WhoIsHere/            # Razor class library, NuGet-packable
     Client/                               # TypeScript + Lit source, built by Vite into ../wwwroot/App_Plugins/WhoIsHere
-  Umbraco.Community.WhoIsHere.TestSite/   # Umbraco 18 site (SQLite, unattended install) referencing the package
+  Umbraco.Community.WhoIsHere.TestSite/   # Umbraco 19 site (SQLite, unattended install) referencing the package
   Umbraco.Community.WhoIsHere.Tests/      # Store, colour and sweeper unit tests (xUnit v3)
 ```
 
@@ -171,4 +171,4 @@ The layout follows the `umbraco-extension` template inside the community package
 
 The release workflow (`.github/workflows/release.yml`) runs on a version tag such as `0.1.0`. It rebuilds the client, runs the tests, packs the package and pushes it to NuGet using [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing), so no API key is stored in the repository.
 
-Tests use Microsoft.Testing.Platform, which the root `global.json` opts into because .NET 10 no longer runs xUnit v3 through VSTest.
+Tests use Microsoft.Testing.Platform, which the root `global.json` opts into because .NET 11 no longer runs xUnit v3 through VSTest.
