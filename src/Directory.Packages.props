@@ -5,11 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Package: any Umbraco 18.x -->
-    <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[18.0.0, 19.0.0)" />
+    <!-- Package: Umbraco 17.5+ (17.5 added SignalRSettings.ClientShouldSkipNegotiation) -->
+    <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[17.5.0, 18.0.0)" />
 
     <!-- Test site -->
-    <PackageVersion Include="Umbraco.Cms" Version="[18.0.0, 19.0.0)" />
+    <PackageVersion Include="Umbraco.Cms" Version="[17.5.0, 18.0.0)" />
     <PackageVersion Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" />
 
     <!-- Unit tests -->

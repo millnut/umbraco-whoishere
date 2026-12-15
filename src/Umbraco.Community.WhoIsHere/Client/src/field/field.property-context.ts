@@ -28,7 +28,7 @@ export class WhoIsHereFieldContext extends UmbContextBase {
 	#dataset?: typeof UMB_PROPERTY_DATASET_CONTEXT.TYPE;
 	#blockEntry?: typeof UMB_BLOCK_ENTRY_CONTEXT.TYPE;
 	#blockWorkspace?: typeof UMB_BLOCK_WORKSPACE_CONTEXT.TYPE;
-	// getName() on the block workspace returns '' in v18; only the observable carries the title.
+	// getName() on the block workspace can return ''; only the observable reliably carries the title.
 	#blockWorkspaceTitle?: string;
 
 	#documentWorkspace?: typeof UMB_DOCUMENT_WORKSPACE_CONTEXT.TYPE;

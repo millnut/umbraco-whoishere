@@ -41,8 +41,10 @@ public sealed class WhoIsHereComposer : IComposer
         // Umbraco already adds SignalR for its own hubs; repeating it is harmless and makes no assumption.
         builder.Services.AddSignalR();
 
+        // Umbraco 17's pipeline filter has no PostMapEndpoints (added in 18), so map the hub from the Endpoints stage
+        // the same way Umbraco 17 maps its own backoffice hubs.
         builder.Services.Configure<UmbracoPipelineOptions>(options => options.AddFilter(
-            new UmbracoPipelineFilter("WhoIsHere") { PostMapEndpoints = MapHub }));
+            new UmbracoPipelineFilter("WhoIsHere") { Endpoints = app => app.UseEndpoints(MapHub) }));
     }
 
     private static void MapHub(IEndpointRouteBuilder endpoints)
